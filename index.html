@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A polished romantic interactive web card with elegant animations." />
+  <title>I Love You 💖</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+    :root {
+      --bg-1: #060608;
+      --bg-2: #0e0a11;
+      --card-bg: rgba(18, 18, 24, 0.72);
+      --border: rgba(255, 77, 166, 0.35);
+      --accent: #ff4da6;
+      --accent-2: #ff0055;
+      --text: #f8f8ff;
+      --muted: #c8c8d0;
+      --success: #ffd2e7;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 50% 30%, var(--bg-2), var(--bg-1));
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* Intro overlay */
+    #intro {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at center, #121017, #020203);
+      z-index: 9999;
+      transition: opacity 0.8s ease;
+    }
+
+    .intro-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      color: var(--accent);
+      text-align: center;
+      opacity: 0;
+      animation: fadeZoom 1.8s ease forwards;
+      padding: 0 1rem;
+    }
+
+    @keyframes fadeZoom {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+    }
+
+    .card {
+      width: min(92vw, 460px);
+      border-radius: 24px;
+      padding: clamp(1.2rem, 3.2vw, 2rem);
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      animation: cardIn 500ms ease-out;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .heart {
+      width: 88px;
+      margin-inline: auto;
+      transform-origin: center;
+      animation: beat 1050ms infinite ease-in-out;
+      filter: drop-shadow(0 0 12px rgba(255, 0, 85, 0.35));
+    }
+
+    @keyframes beat {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+      35% {
+        transform: scale(1.14);
+      }
+    }
+
+    h1,
+    h2 {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 0.2px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      margin-block: 0.8rem 0.45rem;
+      line-height: 1.25;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: clamp(0.95rem, 2.9vw, 1.05rem);
+      line-height: 1.5;
+      margin-bottom: 0.95rem;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 0.95rem 0 1.2rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .dot.active {
+      background: linear-gradient(45deg, var(--accent-2), var(--accent));
+      transform: scale(1.2);
+    }
+
+    .buttons {
+      position: relative;
+      min-height: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.64rem 1.1rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #ffd5ea;
+      outline-offset: 2px;
+    }
+
+    .yes {
+      color: #fff;
+      background: linear-gradient(45deg, var(--accent-2), var(--accent));
+      box-shadow: 0 8px 20px rgba(255, 0, 85, 0.25);
+    }
+
+    .yes:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 12px 25px rgba(255, 0, 85, 0.32);
+    }
+
+    .no {
+      color: #f8f8ff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .message {
+      min-height: 1.35rem;
+      margin-top: 0.9rem;
+      font-size: 0.88rem;
+      color: #ffd6e8;
+    }
+
+    .result {
+      display: none;
+    }
+
+    .result p {
+      margin-top: 0.55rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .badge {
+      margin-top: 1rem;
+      display: inline-block;
+      background: linear-gradient(45deg, #ffd4e8, #ffe8f5);
+      color: #111;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.86rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="intro" role="dialog" aria-live="polite" aria-label="Intro message">
+    <div class="intro-text" id="introText">Hey Devi Jii…</div>
+  </div>
+
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <main class="container">
+    <section class="card" id="mainCard" aria-labelledby="mainTitle">
+      <svg class="heart" viewBox="0 0 32 29.6" aria-hidden="true">
+        <path fill="red" d="M23.6,0c-3.4,0-6.4,2-7.6,5.1C14.8,2,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.3,16,21.2,16,21.2s16-11.9,16-21.2C32,3.8,28.2,0,23.6,0z" />
+      </svg>
+
+      <h1 id="mainTitle">I love you, Devi Jii 💌</h1>
+      <p class="sub">Kya tum bhi mujhse pyaar karti ho? 🥺</p>
+
+      <div class="dots" aria-label="Attempts indicator">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="buttons" id="buttonZone">
+        <button class="yes" id="yesBtn" type="button">Haan! Bilkul 💖</button>
+        <button class="no" id="noBtn" type="button">Nahi...</button>
+      </div>
+
+      <p class="message" id="msg" aria-live="polite"></p>
+      <span class="sr-only" id="assistiveNote">Tip: Try the yes button.</span>
+    </section>
+
+    <section class="card result" id="resultCard" aria-live="polite">
+      <div style="font-size: 60px" aria-hidden="true">🥰</div>
+      <h2>Yeh suna dil ne!</h2>
+      <p>Mujhe pata tha tum kehti! Devi Jii, you are my whole universe 💖</p>
+      <div class="badge">Forever &amp; always yours</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const introText = document.getElementById('introText');
+      const intro = document.getElementById('intro');
+      const mainCard = document.getElementById('mainCard');
+      const resultCard = document.getElementById('resultCard');
+
+      const noBtn = document.getElementById('noBtn');
+      const yesBtn = document.getElementById('yesBtn');
+      const msg = document.getElementById('msg');
+      const dots = Array.from(document.querySelectorAll('.dot'));
+
+      const lines = ['Hey Devi Jii…', 'I have something for you…', 'Ready? 💖'];
+      const messages = [
+        'Haha No button bhaag gaya 😂',
+        'Pakad ke dekho 👀',
+        'No button darta hai tumse 🏃',
+        'Bechara No button 😂',
+        'No kehna allowed hi nahi 💕'
+      ];
+
+      let introIndex = 0;
+      let attempts = 0;
+
+      function hideIntro() {
+        intro.style.opacity = '0';
+        setTimeout(() => {
+          intro.style.display = 'none';
+        }, 700);
+      }
+
+      function cycleIntro() {
+        introText.style.opacity = '0';
+
+        setTimeout(() => {
+          introIndex += 1;
+          if (introIndex < lines.length) {
+            introText.textContent = lines[introIndex];
+            introText.style.animation = 'none';
+            void introText.offsetWidth;
+            introText.style.animation = 'fadeZoom 1.8s ease forwards';
+            setTimeout(cycleIntro, 1700);
+          } else {
+            hideIntro();
+          }
+        }, 500);
+      }
+
+      setTimeout(cycleIntro, 1500);
+      intro.addEventListener('click', hideIntro);
+
+      function randomInRange(max) {
+        return Math.max(0, Math.floor(Math.random() * max));
+      }
+
+      function moveNoButton() {
+        if (attempts < dots.length) {
+          dots[attempts].classList.add('active');
+        }
+        attempts += 1;
+
+        msg.textContent = messages[randomInRange(messages.length)];
+
+        const margin = 12;
+        const maxX = window.innerWidth - noBtn.offsetWidth - margin;
+        const maxY = window.innerHeight - noBtn.offsetHeight - margin;
+
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = `${randomInRange(maxX)}px`;
+        noBtn.style.top = `${randomInRange(maxY)}px`;
+        noBtn.style.transition = 'all 0.35s cubic-bezier(.68,-0.55,.27,1.55)';
+      }
+
+      noBtn.addEventListener('mouseover', moveNoButton);
+      noBtn.addEventListener('touchstart', (event) => {
+        event.preventDefault();
+        moveNoButton();
+      }, { passive: false });
+
+      yesBtn.addEventListener('click', () => {
+        mainCard.style.display = 'none';
+        resultCard.style.display = 'block';
+        launchConfetti();
+      });
+
+      // Canvas background particles
+      const canvas = document.getElementById('bg');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function addParticle() {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: canvas.height + 10,
+          size: Math.random() * 4 + 1.8,
+          speed: Math.random() * 1.2 + 0.45,
+          alpha: Math.random() * 0.45 + 0.45
+        });
+      }
+
+      function drawParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (Math.random() < 0.35) {
+          addParticle();
+        }
+
+        particles.forEach((particle) => {
+          particle.y -= particle.speed;
+          ctx.fillStyle = `rgba(255, 160, 210, ${particle.alpha})`;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        particles = particles.filter((particle) => particle.y > -12);
+        window.requestAnimationFrame(drawParticles);
+      }
+
+      function launchConfetti() {
+        const colors = ['#ff0055', '#ff4da6', '#ffd166', '#67e8f9', '#86efac'];
+
+        for (let idx = 0; idx < 95; idx += 1) {
+          const dot = document.createElement('div');
+          dot.style.position = 'fixed';
+          dot.style.width = '7px';
+          dot.style.height = '7px';
+          dot.style.borderRadius = '2px';
+          dot.style.left = `${window.innerWidth / 2}px`;
+          dot.style.top = `${window.innerHeight / 2}px`;
+          dot.style.background = colors[randomInRange(colors.length)];
+          dot.style.zIndex = '30';
+          document.body.appendChild(dot);
+
+          const x = (Math.random() - 0.5) * 760;
+          const y = (Math.random() - 0.5) * 640;
+          const rotate = (Math.random() - 0.5) * 720;
+
+          dot.animate(
+            [
+              { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+              { transform: `translate(${x}px, ${y}px) rotate(${rotate}deg)`, opacity: 0 }
+            ],
+            { duration: 1500 + Math.random() * 450, easing: 'cubic-bezier(.2,.9,.2,1)' }
+          );
+
+          setTimeout(() => dot.remove(), 2100);
+        }
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      drawParticles();
+    })();
+  </script>
+</body>
+</html>
